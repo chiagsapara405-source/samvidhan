@@ -14,7 +14,7 @@ Samvidhan is an independent educational and reference app for reading the Consti
 
 Install dependencies with `npm install`, then run `npm run start`.
 
-You can also use `npm run android`, `npm run ios`, or `npm run web`. In the Expo terminal, press `a` or `i` to open an available emulator, or scan its QR code with Expo Go. Web can be started with `npm run web`.
+You can also use `npm run android`, `npm run ios`, or `android`. In the Expo terminal, press `a` or `i` to open an available emulator, or scan its QR code with Expo Go. Web can be started with `npm run web`.
 
 ## Offline visual preview
 
@@ -26,7 +26,7 @@ The app represents Parts I–XXII, including inserted Parts IVA, IXA, IXB and XI
 
 Only Articles 1–35 currently have bundled constitutional text verified from an official Legislative Department edition. All other articles remain discoverable by their verified structural placement, but deliberately show as text unavailable until their wording is audited and transcribed. Schedules and amendment histories are not yet reader content.
 
-The article reader includes dynamic previous and next navigation, calculated progress, session-only text-size controls, dark and light reading themes, and source notes. The Part I screen includes a jump-to-article control for Articles 1-4. Bookmark remains visual only.
+The article reader includes dynamic previous and next navigation, calculated progress, session-only text-size controls, dark and light reading themes, and source notes. The Part I screen includes a jump-to-article control for Articles 1-4. Bookmarks work for the current app session and reset on restart.
 
 ## Quality commands
 
