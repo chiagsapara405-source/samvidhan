@@ -14,7 +14,7 @@ Samvidhan is an independent educational and reference app for reading the Consti
 
 Install dependencies with `npm install`, then run `npm run start`.
 
-You can also use `npm run android`, `npm run ios`, or `android`. In the Expo terminal, press `a` or `i` to open an available emulator, or scan its QR code with Expo Go. Web can be started with `npm run web`.
+You can also use `npm run android`, `npm run ios`, or `npm run web`. In the Expo terminal, press `a` or `i` to open an available emulator, or scan its QR code with Expo Go. Web can be started with `npm run web`.
 
 ## Offline visual preview
 
@@ -47,7 +47,7 @@ src/
   hooks/               Theme and color-scheme hooks
   types/               Constitution data types
 assets/
-              App icons and images
+                App icons and images
 ```
 
 Later phases may add other Constitution Parts after verifying each against an authoritative source. No backend, authentication, AI, quizzes, notifications, analytics, or payments are included in Phase 2.
