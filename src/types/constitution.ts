@@ -19,6 +19,27 @@ export interface ArticleParagraph {
   kind?: 'proviso' | 'explanation';
 }
 
+export type ScheduleBlockKind = 'heading' | 'paragraph' | 'subparagraph' | 'entry' | 'quote';
+
+export interface ScheduleBlock {
+  kind: ScheduleBlockKind;
+  text: string;
+  indent?: number;
+}
+
+export interface ConstitutionSchedule {
+  id: string;
+  number: number;
+  name: string;
+  title: string;
+  description: string;
+  articleReference: string;
+  subjects: string[];
+  sourceId: string;
+  printedPages: string;
+  textStatus: 'verified' | 'partial' | 'unavailable';
+}
+
 export interface ConstitutionPart {
   id: string;
   number: string;

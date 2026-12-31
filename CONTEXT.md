@@ -11,17 +11,18 @@ The implemented information flow is:
 ```text
 Home → Constitution / Parts → Part page → Article list → Article reader
 Home → Articles → Article list (search and Part filter) → Article reader
+Home → Schedules → Schedule list (search by number, ordinal, title or subject) → Schedule reader
 Home → Search → Part or Article result
 ```
 
-Current phase: **Phase 6**.
+Current phase: **Phase 7**.
 
 - All Parts I–XXII are represented in the catalog, including inserted Parts IVA, IXA, IXB and XIVA and the historical/repealed Part VII (26 Parts in total).
 - Official constitutional text is bundled only for **Articles 1–35**. Articles 1–4 are stored in `src/data/constitution.ts`; Articles 5–35 (including 21A, 31A–31D and 32A) are in `src/data/official-article-text.ts`.
 - Articles 31, 31D and 32A are marked `omitted`, matching the source edition. Their edition notes are stored separately in `officialArticleEditionNotes`.
 - All other articles are discoverable by their verified structural placement. They show "Official text is unavailable in this offline edition" until their wording is audited and transcribed.
 - The Articles directory (`src/app/articles/index.tsx`) lists every Article in catalog order. It has an offline search field (exact Article number, e.g. `21`, `21A`, `371-I`, or a title phrase), a Part filter, a Clear filters control and an empty state. Article cards in this screen also show the Part number. Selecting an Article opens the existing reader.
-- Schedules and amendment histories are not reader content. On the Home screen, Schedules and Amendments are disabled "Coming soon" tiles; Parts, Search and Articles are available.
+- All 12 Schedules are reader content. Their official text and footnotes come from the sixth edition PDF (printed pages 253–350) and are stored in `src/data/schedule-content.ts`, separate from the schedule metadata and from Article data. On the Home screen, Parts, Search, Articles and Schedules are available; Amendments is still a disabled "Coming soon" tile.
 - Do not add a backend, auth, AI, notifications, analytics or a state-management library unless the user asks.
 
 ## Critical user instruction
@@ -48,12 +49,20 @@ Preserve these records unless the user verifies a correction from the primary so
 - `src/data/official-article-text.ts` — structured official paragraphs and edition notes for Articles 5–35.
 - `src/data/search.ts` — offline search over Parts and articles, with optional Part and status filters, and text excerpts from bundled paragraphs.
 - `src/data/article-directory.ts` — offline Articles directory filter: exact Article number matching (`parseArticleNumberQuery`, `articleNumberKey`) and title search. Number suffixes and punctuation are handled: `21`, `21A`, `371-I` and `371I` are distinct rules.
+- `src/data/schedules.ts` — metadata for all 12 Schedules (name, official heading/title, short description, article reference, subject keywords, source pages, verification status), plus `getScheduleById` and `getSchedulePosition` for Previous/Next navigation.
+- `src/data/schedule-content.ts` — official Schedule text as ordered blocks (`heading`, `paragraph`, `subparagraph`, `entry`, `quote`) and separate edition-note/footnote lists. Generated from the official sixth-edition PDF without AI summaries.
+- `src/data/schedule-directory.ts` — offline Schedule search: number and ordinal matching (`5`, `5th`, `Fifth`, `schedule 5`) and title/subject search.
+- `src/app/schedules/index.tsx` — Schedules directory screen with search, count, Clear search and empty state.
+- `src/app/schedules/[scheduleId].tsx` — Schedule reader with title, reference, official text blocks, edition notes, source details, text-size and theme controls, Previous/Next and a Back to all Schedules control.
+- `src/components/schedule-card.tsx` — Schedule card used by the directory.
 - `src/data/sources.ts` — the two source records described above.
 - `src/types/constitution.ts` — `Article`, `ArticleParagraph`, `ConstitutionPart` types.
 - `src/constants/theme.ts` — centralized light/dark colors, fonts, spacing and layout constants.
 - `src/hooks/use-theme.tsx` and color-scheme hooks — theme resolution and reader override.
 - `tests/part-number.test.mjs` — unit tests for Part number parsing (`npm run test:search`).
 - `tests/article-directory.test.mjs` — unit tests for Articles directory number and title filtering.
+- `tests/schedule-directory.test.mjs` — unit tests for Schedule number, ordinal, title and subject search.
+- `tests/schedule-content.test.mjs` — data checks for all 12 Schedules, their entry counts and key content.
 - `phase_1.md`, `phase_2.md`, `phase_2.5.md`, `phase_3.md` — earlier phase specifications (historical reference).
 - `phase1-preview.html` and `preview-server.cjs` — optional standalone browser mock of the Phase 1 screens.
 
@@ -82,8 +91,9 @@ Unknown Part or article IDs show fallback screens. `getArticleById` always resol
 2. `README.md` says the bundled articles are sourced from the sixth edition, while the code assigns `verifiedTextSource` (Fourth English-Kannada edition, 11 November 2025) to the Article 1–35 text. Check the wording against the code and the source PDFs.
 3. Reader preferences (theme, text size, bookmarks) do not persist across app restarts. AsyncStorage is not installed. Do not claim restart persistence until it is installed and hydration/save logic is complete.
 4. Articles 36 onward have catalog metadata only. Add text only after verifying and transcribing it from an authoritative source. Never paraphrase legal text or merge editions silently.
-5. Schedules and amendment histories are not yet reader content.
+5. Amendment histories are not yet reader content.
 6. Text-size control hit targets are 40 px; raise them to at least 44 px if it fits cleanly.
+7. Schedule text was extracted from the official sixth-edition PDF. The wording, numbering and footnotes are kept, but the PDF's footnote reference markers stay inline, tables (First and Fourth Schedules) are rendered as `entry — value` text, and entries shown only as asterisks (omitted entries) in the PDF are not displayed. No Schedule text has been checked by a human against the printed page yet.
 
 ## Working approach
 
@@ -96,4 +106,4 @@ Unknown Part or article IDs show fallback screens. `getArticleById` always resol
 
 ## Verification status at handoff
 
-Typecheck, lint, formatting check and Expo web export passed during earlier phases. `npm run test:search` passed (4 tests) at the last review. Interactive browser/device visual inspection has not been recorded since the latest UI changes.
+Typecheck, lint, formatting check, unit tests and Expo web export passed during earlier phases. Phase 7 adds `npm run test:schedules`. Interactive browser/device visual inspection has not been recorded since the latest UI changes.
