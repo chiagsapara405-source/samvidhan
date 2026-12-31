@@ -5,7 +5,7 @@ import type { Article } from '@/types/constitution';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 
-export function ArticleCard({ article }: { article: Article }) {
+export function ArticleCard({ article, partLabel }: { article: Article; partLabel?: string }) {
   const theme = useTheme();
 
   return (
@@ -37,6 +37,7 @@ export function ArticleCard({ article }: { article: Article }) {
         ) : null}
       </View>
       <ThemedText themeColor="textSecondary" style={styles.footer}>
+        {partLabel ? `${partLabel} \u00b7 ` : ''}
         {article.textVerification === 'verified'
           ? 'Official text verified'
           : 'Official text unavailable'}

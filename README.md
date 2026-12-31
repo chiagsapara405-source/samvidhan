@@ -20,11 +20,13 @@ You can also use `npm run android`, `npm run ios`, or `npm run web`. In the Expo
 
 If npm dependencies are unavailable, `phase1-preview.html` provides a clickable browser mock of the Phase 1 screens. Run `node preview-server.cjs` and open `http://127.0.0.1:4173`. This preview is separate from the Expo app.
 
-## Current phase: Phase 5
+## Current phase: Phase 6
 
 The app represents Parts I–XXII, including inserted Parts IVA, IXA, IXB and XIVA and the historical/repealed Part VII. Article metadata is bundled offline and sourced from the Government of India Legislative Department's sixth pocket-size English-Hindi diglot edition, as on 1 May 2026. Source metadata is stored in `src/data/sources.ts`; structured article paragraphs and clauses are in `src/data/constitution.ts`.
 
 Only Articles 1–35 currently have bundled constitutional text verified from an official Legislative Department edition. All other articles remain discoverable by their verified structural placement, but deliberately show as text unavailable until their wording is audited and transcribed. Schedules and amendment histories are not yet reader content.
+
+The Home screen now includes an Articles directory. It lists every Article in catalog order, with its number, title, Part and status. Users can search by exact Article number (such as 21, 21A or 371-I) or by title, filter by Part, and clear the filters. Title text is available only for Articles 1–35; other Articles show the pending-transcription title until their wording is verified.
 
 The article reader includes dynamic previous and next navigation, calculated progress, session-only text-size controls, dark and light reading themes, and source notes. The Part I screen includes a jump-to-article control for Articles 1-4. Bookmarks work for the current app session and reset on restart.
 

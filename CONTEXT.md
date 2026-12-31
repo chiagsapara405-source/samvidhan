@@ -10,16 +10,18 @@ The implemented information flow is:
 
 ```text
 Home → Constitution / Parts → Part page → Article list → Article reader
+Home → Articles → Article list (search and Part filter) → Article reader
 Home → Search → Part or Article result
 ```
 
-Current phase: **Phase 5**.
+Current phase: **Phase 6**.
 
 - All Parts I–XXII are represented in the catalog, including inserted Parts IVA, IXA, IXB and XIVA and the historical/repealed Part VII (26 Parts in total).
 - Official constitutional text is bundled only for **Articles 1–35**. Articles 1–4 are stored in `src/data/constitution.ts`; Articles 5–35 (including 21A, 31A–31D and 32A) are in `src/data/official-article-text.ts`.
 - Articles 31, 31D and 32A are marked `omitted`, matching the source edition. Their edition notes are stored separately in `officialArticleEditionNotes`.
 - All other articles are discoverable by their verified structural placement. They show "Official text is unavailable in this offline edition" until their wording is audited and transcribed.
-- Schedules and amendment histories are not reader content. On the Home screen, Articles, Schedules and Amendments are disabled "Coming soon" tiles; Parts and Search are available.
+- The Articles directory (`src/app/articles/index.tsx`) lists every Article in catalog order. It has an offline search field (exact Article number, e.g. `21`, `21A`, `371-I`, or a title phrase), a Part filter, a Clear filters control and an empty state. Article cards in this screen also show the Part number. Selecting an Article opens the existing reader.
+- Schedules and amendment histories are not reader content. On the Home screen, Schedules and Amendments are disabled "Coming soon" tiles; Parts, Search and Articles are available.
 - Do not add a backend, auth, AI, notifications, analytics or a state-management library unless the user asks.
 
 ## Critical user instruction
@@ -39,17 +41,19 @@ Preserve these records unless the user verifies a correction from the primary so
 
 ## Project layout
 
-- `src/app/` — Expo Router screens: `index` (home), `parts/index` (Parts list), `parts/[partId]` (Part page with article list), `article/[articleId]` (reader), `search` (search screen), `_layout` (root stack and providers).
+- `src/app/` — Expo Router screens: `index` (home), `parts/index` (Parts list), `parts/[partId]` (Part page with article list), `articles/index` (Articles directory), `article/[articleId]` (reader), `search` (search screen), `_layout` (root stack and providers).
 - `src/components/` — shared screen shell/header, themed text, Part and Article cards.
 - `src/context/reader-preferences.tsx` — session-only reader preferences: theme (`dark`/`light`), text size (`small`/`medium`/`large`) and bookmarked article IDs. Provided above the router stack from `src/app/_layout.tsx`.
 - `src/data/constitution.ts` — local typed Parts and article metadata, lookups, ordered navigation helpers (`getArticlePosition`, `findArticleByNumber`) and `validateConstitutionLibrary()`.
 - `src/data/official-article-text.ts` — structured official paragraphs and edition notes for Articles 5–35.
 - `src/data/search.ts` — offline search over Parts and articles, with optional Part and status filters, and text excerpts from bundled paragraphs.
+- `src/data/article-directory.ts` — offline Articles directory filter: exact Article number matching (`parseArticleNumberQuery`, `articleNumberKey`) and title search. Number suffixes and punctuation are handled: `21`, `21A`, `371-I` and `371I` are distinct rules.
 - `src/data/sources.ts` — the two source records described above.
 - `src/types/constitution.ts` — `Article`, `ArticleParagraph`, `ConstitutionPart` types.
 - `src/constants/theme.ts` — centralized light/dark colors, fonts, spacing and layout constants.
 - `src/hooks/use-theme.tsx` and color-scheme hooks — theme resolution and reader override.
 - `tests/part-number.test.mjs` — unit tests for Part number parsing (`npm run test:search`).
+- `tests/article-directory.test.mjs` — unit tests for Articles directory number and title filtering.
 - `phase_1.md`, `phase_2.md`, `phase_2.5.md`, `phase_3.md` — earlier phase specifications (historical reference).
 - `phase1-preview.html` and `preview-server.cjs` — optional standalone browser mock of the Phase 1 screens.
 

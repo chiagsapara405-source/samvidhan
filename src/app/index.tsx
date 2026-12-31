@@ -5,10 +5,10 @@ import { ScreenShell } from '@/components/screen-shell';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 
-const sections = [
-  { title: 'Parts', available: true },
-  { title: 'Search', available: true },
-  { title: 'Articles', available: false },
+const sections: { title: string; available: boolean; href?: Href }[] = [
+  { title: 'Parts', available: true, href: '/parts' },
+  { title: 'Search', available: true, href: '/search' },
+  { title: 'Articles', available: true, href: '/articles' },
   { title: 'Schedules', available: false },
   { title: 'Amendments', available: false },
 ];
@@ -69,12 +69,16 @@ export default function HomeScreen() {
               section.available
                 ? section.title === 'Search'
                   ? 'Search the Constitution'
-                  : 'Explore Parts'
+                  : section.title === 'Articles'
+                    ? 'Browse all Articles'
+                    : 'Explore Parts'
                 : `${section.title}, coming soon`
             }
             accessibilityState={section.available ? undefined : { disabled: true }}
             disabled={!section.available}
-            onPress={() => router.push(section.title === 'Search' ? ('/search' as Href) : '/parts')}
+            onPress={() => {
+              if (section.href) router.push(section.href);
+            }}
             style={({ pressed }) => [
               styles.sectionCard,
               {
