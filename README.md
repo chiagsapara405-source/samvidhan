@@ -46,8 +46,7 @@ src/
   data/                Offline Constitution data and source metadata
   hooks/               Theme and color-scheme hooks
   types/               Constitution data types
-assets/
-                App icons and images
+assets/                App icons and images
 ```
 
 Later phases may add other Constitution Parts after verifying each against an authoritative source. No backend, authentication, AI, quizzes, notifications, analytics, or payments are included in Phase 2.
