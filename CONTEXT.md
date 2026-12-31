@@ -9,105 +9,87 @@ Samvidhan is an independent educational/reference app for reading the Constituti
 The implemented information flow is:
 
 ```text
-Home → Constitution / Parts → Part I → Articles 1–4 → Article reader
+Home → Constitution / Parts → Part page → Article list → Article reader
+Home → Search → Part or Article result
 ```
 
-Phase 3.1 is implemented: Parts I–III are listed, with official text for Articles 1–35 integrated from the Legislative Department edition dated 11 November 2025. Other Parts remain future content. Do not add a backend, auth, AI, global search, or state-management library unless the user asks.
+Current phase: **Phase 5**.
+
+- All Parts I–XXII are represented in the catalog, including inserted Parts IVA, IXA, IXB and XIVA and the historical/repealed Part VII (26 Parts in total).
+- Official constitutional text is bundled only for **Articles 1–35**. Articles 1–4 are stored in `src/data/constitution.ts`; Articles 5–35 (including 21A, 31A–31D and 32A) are in `src/data/official-article-text.ts`.
+- Articles 31, 31D and 32A are marked `omitted`, matching the source edition. Their edition notes are stored separately in `officialArticleEditionNotes`.
+- All other articles are discoverable by their verified structural placement. They show "Official text is unavailable in this offline edition" until their wording is audited and transcribed.
+- Schedules and amendment histories are not reader content. On the Home screen, Articles, Schedules and Amendments are disabled "Coming soon" tiles; Parts and Search are available.
+- Do not add a backend, auth, AI, notifications, analytics or a state-management library unless the user asks.
 
 ## Critical user instruction
 
 The user specifically said: **“dont add copy yet just do other improvements.”**
 
-The Phase 2.5 brief requests a Copy Text action, but the user's later, explicit instruction overrides that item. Do not add clipboard support, a Copy button, or a clipboard package unless the user later changes this instruction. Share is implemented separately and is allowed.
+Do not add clipboard support, a Copy button, or a clipboard package unless the user later changes this instruction. Share is implemented separately and is allowed.
+
+## Source metadata
+
+`src/data/sources.ts` defines two sources:
+
+- `constitutionSource` — Government of India, Ministry of Law and Justice, Legislative Department. **Sixth pocket-size English-Hindi diglot edition, as on 1 May 2026.** Used for Part and article catalog metadata and for articles without bundled text.
+- `verifiedTextSource` — same department. **Fourth English-Kannada diglot edition, as on 11 November 2025.** Used as `sourceId` for the bundled text of Articles 1–35, which was transcribed from that PDF.
+
+Preserve these records unless the user verifies a correction from the primary source. The `constitutionSource.url` points to a PDF under the Legislative Department's `/uploads/2025/07/` path even though the edition is dated 2026. Confirm the URL on the official site before relying on it.
 
 ## Project layout
 
-- `src/app/` — Expo Router screens: home, parts list, dynamic part page, dynamic article page, root navigation layout.
+- `src/app/` — Expo Router screens: `index` (home), `parts/index` (Parts list), `parts/[partId]` (Part page with article list), `article/[articleId]` (reader), `search` (search screen), `_layout` (root stack and providers).
 - `src/components/` — shared screen shell/header, themed text, Part and Article cards.
-- `src/data/constitution.ts` — local typed Parts I–III, article metadata, lookups and ordered navigation helpers.
-- `src/data/sources.ts` — source name, department, edition and source URL.
+- `src/context/reader-preferences.tsx` — session-only reader preferences: theme (`dark`/`light`), text size (`small`/`medium`/`large`) and bookmarked article IDs. Provided above the router stack from `src/app/_layout.tsx`.
+- `src/data/constitution.ts` — local typed Parts and article metadata, lookups, ordered navigation helpers (`getArticlePosition`, `findArticleByNumber`) and `validateConstitutionLibrary()`.
+- `src/data/official-article-text.ts` — structured official paragraphs and edition notes for Articles 5–35.
+- `src/data/search.ts` — offline search over Parts and articles, with optional Part and status filters, and text excerpts from bundled paragraphs.
+- `src/data/sources.ts` — the two source records described above.
 - `src/types/constitution.ts` — `Article`, `ArticleParagraph`, `ConstitutionPart` types.
 - `src/constants/theme.ts` — centralized light/dark colors, fonts, spacing and layout constants.
 - `src/hooks/use-theme.tsx` and color-scheme hooks — theme resolution and reader override.
-- `phase_1.md`, `phase_2.md`, `phase_2.5.md` — project phase specifications; Phase 2.5 is the active polish brief.
-- `README.md` — setup and high-level project overview (some statements predate recent reader changes; see current-state notes).
+- `tests/part-number.test.mjs` — unit tests for Part number parsing (`npm run test:search`).
+- `phase_1.md`, `phase_2.md`, `phase_2.5.md`, `phase_3.md` — earlier phase specifications (historical reference).
+- `phase1-preview.html` and `preview-server.cjs` — optional standalone browser mock of the Phase 1 screens.
 
-Package scripts in `package.json` include `npm run start`, `npm run android`, `npm run ios`, `npm run web`, `npm run typecheck`, `npm run lint`, `npm run format:check`. Dependencies are already installed in `node_modules`. Current stack versions include Expo `~57.0.26`, React Native `0.86.3`, React `19.2.3`, Expo Router `~57.0.24`, and TypeScript `~6.0.3`. No clipboard package is present or wanted for now.
+Stack versions in `package.json`: Expo `^58.0.20`, React Native `0.88.0`, React `19.3.0`, Expo Router `~58.0.27`, TypeScript `~6.0.3`. No clipboard package is present or wanted for now.
 
-## Current implementation
+## Reader features in code
 
-### Navigation and data
+The dynamic article screen (`src/app/article/[articleId].tsx`) includes:
 
-- Home offers navigation into Parts; Articles, Schedules and Amendments are disabled “Coming soon” tiles.
-- Parts I–III and their Articles are rendered from the shared local data source. Part article counts and ranges come from that data.
-- `getArticlePosition()` derives previous/next and overall progress from stable article IDs and explicit ordering; navigation crosses Part boundaries and keeps Article 21A in sequence.
-- Articles 5–35 have structured text and edition footnotes extracted from the linked official PDF. Articles 31, 31D and 32A are marked omitted, matching the edition.
-- Bookmarks store stable article IDs in reader context for the current app session; article objects are always retrieved from the central data source.
-- Unknown part/article IDs have fallback screens.
-- Data models preserve each article as structured paragraph entries with optional labels, indentation and `kind` (`proviso` or `explanation`); editorial notes are stored separately from the legal text.
-- Source metadata currently identifies the Government of India, Ministry of Law and Justice, Legislative Department, Fourth English-Kannada diglot edition, as on 11 November 2025, with a URL in `src/data/sources.ts`. Preserve this metadata unless it is verified incorrect from the authoritative edition.
-
-### Reader features currently in code
-
-The dynamic article screen (`src/app/article/[articleId].tsx`) currently includes:
-
-- Dark/light reader theme override; colors are centralized in `src/constants/theme.ts`.
+- Dark/light reader theme override, kept per session and across Article route changes.
 - Small/medium/large legal-text sizes (16/18/21 px) that affect legal text and clause labels, not the rest of the interface.
-- Session-only bookmark state; it resets when the app is restarted. No persistence/database.
-- Native React Native `Share.share()` on iOS/Android, and Web Share API with a browser fallback on web.
-- Official text is visually separated from editorial notes and source edition notes. Existing Article 1–4 notes should not be rewritten.
-- Dynamic previous/next navigation and calculated Article X of Y progress.
-- Scroll-to-top control that appears after scrolling, animates, and has accessibility-hidden state while inactive.
-- Extra bottom padding for reader content and safe-area-aware ScreenShell. `ScreenShell` has optional scroll props and optional overlay; defaults are intended to preserve non-reader screens.
-- Source block kept distinct from legal text.
-- Accessibility labels on key reader controls; reader action buttons are at least 46 px tall. Text-size controls are currently 40 px tall and can be increased to 44 px in further polish if appropriate.
+- Session-only bookmark state from `useReaderPreferences`. It resets when the app restarts. There is no persistence or database.
+- Native React Native `Share.share()` on iOS/Android, and Web Share API with a browser alert fallback on web.
+- Official text visually separated from editorial notes and edition notes. Existing notes should not be rewritten without checking the source edition.
+- Dynamic previous/next navigation and calculated "Article X of Y" progress, derived from stable article IDs and explicit ordering. Navigation crosses Part boundaries and keeps Article 21A in sequence.
+- A restrained 280 ms native-driver horizontal transition for next/previous navigation. The controls are disabled during the transition. The existing native stack animation remains for moving between Part and Article screens.
+- Scroll-to-top control that appears after scrolling, animates, and is hidden from accessibility while inactive.
+- Source block kept distinct from legal text, including the text-verification status.
+- Accessibility labels on key reader controls, with reader action buttons at least 46 px tall. Text-size controls are 40 px tall and can be raised to 44 px in further polish.
 
-No new package was required for Share or other work. Do not add clipboard code.
+Unknown Part or article IDs show fallback screens. `getArticleById` always resolves articles from the central data source.
 
-### Theme persistence and article transition update
+## Known open items
 
-The theme and reading size now live in `src/context/reader-preferences.tsx`, provided above the Expo Router stack from `src/app/_layout.tsx`. They persist across Article route changes and returning to the reader during the current app session. **They do not yet persist across app restarts.** The requested AsyncStorage package was not installed: the package registry connection failed both in the sandbox and on the network-enabled retry. Do not claim restart persistence until AsyncStorage is installed and hydration/save logic is completed.
-
-Next/Previous currently `replace` the dynamic Article route with a `direction` query param. The Article screen uses a restrained 280 ms native-driver horizontal transition: Next enters from the right; Previous enters from the left. Navigation controls are temporarily disabled during this transition. The existing native stack animation remains for moving between the Part screen and Article screen, and Article screen keys reset scroll position on Article changes. The lint command did not complete during this work session; rerun it after finishing persistence.
-
-## Visual issue reported by the user
-
-The user provided two dark UI screenshots showing a visual bug:
-
-1. Home screen: the large Constitution feature card is almost entirely white/blank while its heading/action appear absent or low-contrast.
-2. Article 1 reader: the official text surface appears white/blank; the next-article button appears as a blank white card. The title, bookmark and other labels render.
-
-Treat this as an unresolved visual bug until verified on the current app. Inspect actual theme values, `useTheme`, root/system color scheme, `ThemedText`, and styles on Home and article navigation/text cards. Test both reader themes and a narrow viewport. In particular, distinguish a truly missing child/text from a text/background contrast mismatch. The user originally said the Expo packages were installed, so do not spend time reinstalling the stack unless a concrete dependency error appears.
-
-## Known data/encoding issue to investigate
-
-Several strings currently appear as mojibake in source/output, for example `â€”`, `â€œ`, `â†’`, and `â€¹`. These occur in `src/data/constitution.ts` and some UI components/screens. They should be checked and corrected carefully to proper Unicode, without changing constitutional wording or editorial notes. Because this is legal text, compare against the chosen official edition before correcting text, punctuation, omitted portions or editorial notes. Do not guess legal content. Relevant `rg` search can find suspicious sequences.
-
-## Phase 2.5 status and remaining work
-
-Implemented in current files: reader theme and text-size controls, session bookmark interaction, Share action, editorial-notes separation, long-scroll support/back-to-top, source explanation, accessible labels, and navigation polish. The user asked to omit copy. The optional subtle reading-progress bar was not added.
-
-The following visual/encoding Phase 2.5 follow-up remains separate from Phase 3:
-
-1. Reproduce and fix the reported blank/white-card visual bug on Home and Article screens.
-2. Inspect and correct obvious text-encoding/mojibake defects. Verify any edits to constitutional material against the Legislative Department edition referenced in `src/data/sources.ts`; do not invent text.
-3. Review whether the source edition metadata, bundled Articles 1–4 and editorial notes exactly match that edition. The data is structured, but accuracy must be confirmed at the primary source.
-4. Increase text-size control hit targets from 40 px to at least 44 px if it fits cleanly; check all reader buttons and disabled states.
-5. Run `npm run typecheck`, `npm run lint`, and `npm run format:check` after changes. Check web routes/build if available.
-6. Manually inspect at narrow phone widths (~320 px), a normal Android phone, and a larger phone, particularly Article 3 scrolling/title/navigation/source. Verify theme toggle, font controls, bookmark, share, scroll-to-top and Articles 1–4 prev/next behavior.
-7. Update `README.md` if its “Bookmark remains visual only” statement becomes confusing; it is session-interactive now but still not persisted.
-
-Do not add clipboard Copy unless the user explicitly authorizes it later. Do not begin Phase 4 unless the user asks.
-
-## Verification status at handoff
-
-Phase 3.1 verification: typecheck, lint, formatting check, and Expo web export passed. Interactive browser/device visual inspection was not completed; no visual behavior beyond the static export is claimed.
+1. Confirm `constitutionSource.url` in `src/data/sources.ts` against the official Legislative Department site. The edition date and the upload path differ.
+2. `README.md` says the bundled articles are sourced from the sixth edition, while the code assigns `verifiedTextSource` (Fourth English-Kannada edition, 11 November 2025) to the Article 1–35 text. Check the wording against the code and the source PDFs.
+3. Reader preferences (theme, text size, bookmarks) do not persist across app restarts. AsyncStorage is not installed. Do not claim restart persistence until it is installed and hydration/save logic is complete.
+4. Articles 36 onward have catalog metadata only. Add text only after verifying and transcribing it from an authoritative source. Never paraphrase legal text or merge editions silently.
+5. Schedules and amendment histories are not yet reader content.
+6. Text-size control hit targets are 40 px; raise them to at least 44 px if it fits cleanly.
 
 ## Working approach
 
 - Inspect before editing and preserve the Expo Router architecture.
 - Keep official constitutional data separate from UI.
 - Prefer small changes and existing React Native primitives.
-- Never paraphrase legal text or merge editions silently.
-- Do not add packages without a clear need; all project dependencies are already installed.
-- Tell the user what changed and which checks actually ran.
+- Do not add packages without a clear need.
+- Run `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run test:search` after changes.
+- Manually check screens at narrow phone widths (~320 px) when UI changes. A passing build is not a visual check.
+
+## Verification status at handoff
+
+Typecheck, lint, formatting check and Expo web export passed during earlier phases. `npm run test:search` passed (4 tests) at the last review. Interactive browser/device visual inspection has not been recorded since the latest UI changes.
