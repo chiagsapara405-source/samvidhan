@@ -39,7 +39,7 @@ export function SecondaryMenu() {
         <Pressable
           accessibilityViewIsModal
           onPress={(event) => event.stopPropagation()}
-          style={styles.panel}
+          style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}
         >
           <Text style={[typography.h3, { color: colors.text }]}>More</Text>
 
@@ -57,8 +57,8 @@ export function SecondaryMenu() {
                 { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
               ]}
             >
-              <Text style={styles.menuLabel}>{destination.label}</Text>
-              <Text style={styles.menuArrow}>›</Text>
+              <Text style={[styles.menuLabel, { color: colors.text }]}>{destination.label}</Text>
+              <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
             </Pressable>
           ))}
 
@@ -111,11 +111,9 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     alignSelf: 'center',
     borderWidth: borderWidths.thin,
-    borderColor: 'transparent',
     borderRadius: radii.xl,
     padding: spacing.xl,
     gap: spacing.md,
-    backgroundColor: 'transparent',
   },
   menuItem: {
     minHeight: layout.minTouchTarget,

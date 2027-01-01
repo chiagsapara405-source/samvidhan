@@ -17,7 +17,7 @@ import { useReaderPreferences } from '@/context/reader-preferences';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useDesignTheme } from '@/hooks/use-theme';
 import { getArticleById, getPartById } from '@/data/constitution';
-import { motion, spacing, typography } from '@/theme';
+import { layout, motion, spacing, typography } from '@/theme';
 
 type LibraryDestination = {
   key: string;
@@ -348,6 +348,7 @@ export default function HomeScreen() {
               </View>
             </Animated.View>
           )}
+          <View style={{ height: layout.bottomNavHeight + spacing.md }} />
         </View>
       )}
     </Screen>
@@ -355,8 +356,8 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing['2xl'] },
-  root: { gap: spacing.md },
+  content: { gap: spacing['2xl'], paddingBottom: 0 },
+  root: { gap: spacing.sm },
   header: { gap: spacing.sm },
   headerRow: {
     flexDirection: 'row',
@@ -385,7 +386,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   destinationsSection: {},
-  destinationsGrid: { gap: spacing.md, width: '100%' },
+  destinationsGrid: { gap: spacing.sm, width: '100%' },
   destinationCard: { width: '100%' },
   destinationPressable: {
     borderWidth: StyleSheet.hairlineWidth,
@@ -406,7 +407,7 @@ const styles = StyleSheet.create({
   destinationInfo: { flex: 1, gap: 2 },
   destinationCount: { alignItems: 'flex-end', gap: 1 },
   continueSection: {},
-  continueGrid: { gap: spacing.md },
+  continueGrid: { gap: spacing.sm },
   continueCard: { width: '100%' },
   continuePressable: {
     borderWidth: StyleSheet.hairlineWidth,
