@@ -1,23 +1,24 @@
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ScreenShell } from '@/components/screen-shell';
+import { Screen } from '@/components/ui/screen';
 import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
+import { useDesignTheme } from '@/hooks/use-theme';
+import { borderWidths, radii, spacing, typography } from '@/theme';
 
-const sections = [
-  { title: 'Parts', available: true },
-  { title: 'Search', available: true },
-  { title: 'Articles', available: false },
-  { title: 'Schedules', available: false },
-  { title: 'Amendments', available: false },
+const sections: { title: string; available: boolean; href?: Href }[] = [
+  { title: 'Parts', available: true, href: '/parts' },
+  { title: 'Search', available: true, href: '/search' },
+  { title: 'Articles', available: true, href: '/articles' },
+  { title: 'Schedules', available: true, href: '/schedules' },
+  { title: 'Amendments', available: true, href: '/amendments' },
 ];
 
 export default function HomeScreen() {
-  const theme = useTheme();
+  const { colors, motion } = useDesignTheme();
 
   return (
-    <ScreenShell contentStyle={styles.content}>
+    <Screen contentStyle={styles.content}>
       <View style={styles.brand}>
         <ThemedText style={styles.wordmark}>Samvidhan</ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.kicker}>
@@ -35,20 +36,26 @@ export default function HomeScreen() {
         onPress={() => router.push('/parts')}
         style={({ pressed }) => [
           styles.feature,
-          { backgroundColor: theme.backgroundElement, opacity: pressed ? 0.86 : 1 },
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            opacity: pressed ? motion.opacity.pressed : 1,
+          },
         ]}
       >
-        <ThemedText style={styles.featureLabel}>THE CONSTITUTION OF INDIA</ThemedText>
-        <ThemedText style={[styles.featureTitle, { color: theme.text }]}>
+        <ThemedText style={[styles.featureLabel, { color: colors.accentText }]}>
+          THE CONSTITUTION OF INDIA
+        </ThemedText>
+        <ThemedText style={[styles.featureTitle, { color: colors.text }]}>
           A closer look at the foundations of the Republic.
         </ThemedText>
         <View style={styles.featureFooter}>
-          <ThemedText style={[styles.featureAction, { color: theme.text }]}>
+          <ThemedText style={[styles.featureAction, { color: colors.text }]}>
             Read the Constitution
           </ThemedText>
-          <ThemedText style={styles.featureArrow}>↗</ThemedText>
+          <ThemedText style={[styles.featureArrow, { color: colors.text }]}>↗</ThemedText>
         </View>
-        <ThemedText style={[styles.featureHint, { color: theme.textSecondary }]}>
+        <ThemedText style={[styles.featureHint, { color: colors.textSecondary }]}>
           Explore Parts and Articles
         </ThemedText>
       </Pressable>
@@ -69,25 +76,37 @@ export default function HomeScreen() {
               section.available
                 ? section.title === 'Search'
                   ? 'Search the Constitution'
-                  : 'Explore Parts'
+                  : section.title === 'Articles'
+                    ? 'Browse all Articles'
+                    : section.title === 'Schedules'
+                      ? 'Browse all Schedules'
+                      : section.title === 'Amendments'
+                        ? 'Browse all Amendments'
+                        : 'Explore Parts'
                 : `${section.title}, coming soon`
             }
             accessibilityState={section.available ? undefined : { disabled: true }}
             disabled={!section.available}
-            onPress={() => router.push(section.title === 'Search' ? ('/search' as Href) : '/parts')}
+            onPress={() => {
+              if (section.href) router.push(section.href);
+            }}
             style={({ pressed }) => [
               styles.sectionCard,
               {
-                backgroundColor: theme.backgroundElement,
-                borderColor: theme.backgroundSelected,
-                opacity: !section.available ? 0.63 : pressed ? 0.68 : 1,
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                opacity: !section.available
+                  ? motion.opacity.disabled
+                  : pressed
+                    ? motion.opacity.pressed
+                    : 1,
               },
             ]}
           >
             <ThemedText
               style={[
                 styles.sectionNumber,
-                { color: index === 0 ? '#A05A27' : theme.textSecondary },
+                { color: index === 0 ? colors.accentText : colors.textSecondary },
               ]}
             >
               0{index + 1}
@@ -103,7 +122,7 @@ export default function HomeScreen() {
       <ThemedText themeColor="textSecondary" style={styles.disclaimer}>
         Independent educational/reference application. Not affiliated with the Government of India.
       </ThemedText>
-    </ScreenShell>
+    </Screen>
   );
 }
 
@@ -111,27 +130,24 @@ const styles = StyleSheet.create({
   content: { paddingTop: 36, gap: 26 },
   brand: { gap: 6 },
   wordmark: {
-    fontFamily: 'serif',
-    fontSize: 36,
-    lineHeight: 43,
-    fontWeight: '700',
-    letterSpacing: -0.8,
+    ...typography.display,
   },
   kicker: { fontSize: 11, lineHeight: 16, letterSpacing: 2, fontWeight: '600' },
   intro: { fontSize: 17, lineHeight: 26, maxWidth: 440 },
-  feature: { borderRadius: 22, padding: 24, gap: 15 },
+  feature: {
+    borderWidth: borderWidths.thin,
+    borderRadius: radii.xl,
+    padding: spacing['2xl'],
+    gap: 15,
+  },
   featureLabel: {
-    color: '#A05A27',
     fontSize: 10,
     lineHeight: 16,
     fontWeight: '700',
     letterSpacing: 1.5,
   },
   featureTitle: {
-    color: '#252B32',
-    fontFamily: 'serif',
-    fontSize: 25,
-    lineHeight: 33,
+    ...typography.h2,
     maxWidth: 450,
   },
   featureFooter: {
@@ -140,20 +156,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 8,
   },
-  featureAction: { color: '#252B32', fontSize: 15, lineHeight: 22, fontWeight: '700' },
-  featureArrow: { color: '#252B32', fontSize: 21 },
-  featureHint: { color: '#666A6B', fontSize: 13, lineHeight: 19 },
+  featureAction: { fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  featureArrow: { fontSize: 21 },
+  featureHint: { fontSize: 13, lineHeight: 19 },
   sectionHeading: { gap: 4 },
-  sectionTitle: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  sectionTitle: { ...typography.h3 },
   sectionNote: { fontSize: 13, lineHeight: 19 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   sectionCard: {
     flexGrow: 1,
     flexBasis: '46%',
     minHeight: 125,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
+    borderWidth: borderWidths.thin,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
     gap: 7,
   },
   sectionNumber: { fontSize: 11, lineHeight: 16, letterSpacing: 1.2, fontWeight: '700' },

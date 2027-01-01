@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Alert,
   Animated,
-  Easing,
   Platform,
   Pressable,
   Share,
@@ -18,11 +17,14 @@ import {
 import { ScreenHeader } from '@/components/screen-header';
 import { ScreenShell } from '@/components/screen-shell';
 import { ThemedText } from '@/components/themed-text';
+import { PrimaryButton } from '@/components/ui/button';
 import { constitutionSource } from '@/data/sources';
 import { getArticleById, getArticlePosition, getPartForArticle } from '@/data/constitution';
 import { Colors } from '@/constants/theme';
 import { useReaderPreferences, type ReadingSize } from '@/context/reader-preferences';
 import { ThemeOverrideProvider, useTheme } from '@/hooks/use-theme';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { fontFamilies, motion, resolveMotionDuration } from '@/theme';
 
 function ArticleNotFound() {
   return (
@@ -31,13 +33,7 @@ function ArticleNotFound() {
       <ThemedText themeColor="textSecondary">
         The requested constitutional article could not be found.
       </ThemedText>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.replace('/parts')}
-        style={styles.actionButton}
-      >
-        <ThemedText style={styles.actionText}>Back to Part</ThemedText>
-      </Pressable>
+      <PrimaryButton label="Back to Part" onPress={() => router.replace('/parts')} />
     </ScreenShell>
   );
 }
@@ -58,9 +54,13 @@ export default function ArticleScreen() {
     toggleBookmark,
   } = useReaderPreferences();
   const transitionDirection = direction === 'next' || direction === 'previous' ? direction : null;
+  const reduceMotion = useReducedMotion();
+  const readerOffset = motion.distance.readerTransition;
   const [transitionValue] = useState(
     () =>
-      new Animated.Value(transitionDirection === 'previous' ? -28 : transitionDirection ? 28 : 0),
+      new Animated.Value(
+        transitionDirection === 'previous' ? -readerOffset : transitionDirection ? readerOffset : 0,
+      ),
   );
   const [transitionLocked, setTransitionLocked] = useState(Boolean(transitionDirection));
 
@@ -69,8 +69,8 @@ export default function ArticleScreen() {
 
     const animation = Animated.timing(transitionValue, {
       toValue: 0,
-      duration: 280,
-      easing: Easing.out(Easing.cubic),
+      duration: resolveMotionDuration(motion.duration.moderate, reduceMotion),
+      easing: motion.easing.standard,
       useNativeDriver: true,
     });
     animation.start(({ finished }) => {
@@ -78,7 +78,7 @@ export default function ArticleScreen() {
     });
 
     return () => animation.stop();
-  }, [transitionDirection, transitionValue]);
+  }, [reduceMotion, transitionDirection, transitionValue]);
 
   if (!article || !part) return <ArticleNotFound />;
 
@@ -143,6 +143,7 @@ function ArticleReader({
   onToggleBookmark: () => void;
 }) {
   const theme = useTheme();
+  const reduceMotion = useReducedMotion();
   const position = getArticlePosition(article.id);
   const readingFontSize = readingSize === 'small' ? 16 : readingSize === 'large' ? 21 : 18;
   const readingLineHeight = Math.round(readingFontSize * 1.62);
@@ -154,10 +155,11 @@ function ArticleReader({
   useEffect(() => {
     Animated.timing(backToTopOpacity, {
       toValue: showBackToTop ? 1 : 0,
-      duration: 180,
+      duration: resolveMotionDuration(motion.duration.quick, reduceMotion),
+      easing: motion.easing.standard,
       useNativeDriver: true,
     }).start();
-  }, [backToTopOpacity, showBackToTop]);
+  }, [backToTopOpacity, reduceMotion, showBackToTop]);
 
   function adjustReadingSize(direction: -1 | 1) {
     const sizes: ReadingSize[] = ['small', 'medium', 'large'];
@@ -204,7 +206,7 @@ function ArticleReader({
   }
 
   function scrollToTop() {
-    scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+    scrollViewRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
   }
 
   return (
@@ -221,8 +223,8 @@ function ArticleReader({
           style={[
             styles.backToTop,
             {
-              backgroundColor: theme.backgroundElement,
-              borderColor: theme.backgroundSelected,
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
               pointerEvents: showBackToTop ? 'auto' : 'none',
               opacity: backToTopOpacity,
               transform: [
@@ -242,7 +244,7 @@ function ArticleReader({
             onPress={scrollToTop}
             style={styles.backToTopHitTarget}
           >
-            <ThemedText style={[styles.backToTopIcon, { color: theme.accent }]}>
+            <ThemedText style={[styles.backToTopIcon, { color: theme.accentText }]}>
               {'\u2191'}
             </ThemedText>
           </Pressable>
@@ -262,16 +264,16 @@ function ArticleReader({
             {article.status.toUpperCase()}
           </ThemedText>
         ) : null}
-        <View style={[styles.rule, { backgroundColor: theme.backgroundSelected }]} />
+        <View style={[styles.rule, { backgroundColor: theme.surfaceSelected }]} />
         <View style={styles.articleActions}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark Article'}
             accessibilityState={{ selected: isBookmarked }}
             onPress={onToggleBookmark}
-            style={[styles.articleAction, { borderColor: theme.backgroundSelected }]}
+            style={[styles.articleAction, { borderColor: theme.border }]}
           >
-            <ThemedText style={[styles.bookmarkIcon, { color: theme.accent }]}>
+            <ThemedText style={[styles.bookmarkIcon, { color: theme.accentText }]}>
               {isBookmarked ? '\u2605' : '\u2606'}
             </ThemedText>
             <ThemedText>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</ThemedText>
@@ -280,19 +282,18 @@ function ArticleReader({
             accessibilityRole="button"
             accessibilityLabel="Share Article"
             onPress={shareArticle}
-            style={[styles.articleAction, { borderColor: theme.backgroundSelected }]}
+            style={[styles.articleAction, { borderColor: theme.border }]}
           >
-            <ThemedText style={[styles.shareIcon, { color: theme.accent }]}>{'\u2197'}</ThemedText>
+            <ThemedText style={[styles.shareIcon, { color: theme.accentText }]}>
+              {'\u2197'}
+            </ThemedText>
             <ThemedText>Share</ThemedText>
           </Pressable>
         </View>
       </View>
 
       <View
-        style={[
-          styles.controlPanel,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-        ]}
+        style={[styles.controlPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
         <View style={styles.controlGroup}>
           <ThemedText themeColor="textSecondary" style={styles.controlLabel}>
@@ -344,7 +345,7 @@ function ArticleReader({
         <View
           style={[
             styles.textCard,
-            { backgroundColor: theme.backgroundReading, borderColor: theme.backgroundSelected },
+            { backgroundColor: theme.surfaceReading, borderColor: theme.border },
           ]}
         >
           {article.paragraphs.length ? (
@@ -477,8 +478,8 @@ function ControlButton({
       style={[
         styles.controlButton,
         {
-          backgroundColor: selected ? theme.backgroundSelected : theme.background,
-          borderColor: theme.backgroundSelected,
+          backgroundColor: selected ? theme.surfaceSelected : theme.background,
+          borderColor: theme.border,
           opacity: disabled ? 0.9 : 1,
         },
       ]}
@@ -504,12 +505,7 @@ function ArticleNotesCard({
   const theme = useTheme();
 
   return (
-    <View
-      style={[
-        styles.notesCard,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-      ]}
-    >
+    <View style={[styles.notesCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <ThemedText themeColor="textSecondary" style={styles.notesTitle}>
         {title}
       </ThemedText>
@@ -563,8 +559,8 @@ function ArticleNavButton({
       style={({ pressed }) => [
         styles.navButton,
         {
-          borderColor: theme.backgroundSelected,
-          backgroundColor: theme.backgroundElement,
+          borderColor: theme.border,
+          backgroundColor: theme.surface,
           opacity: article && pressed ? 0.72 : 1,
         },
       ]}
@@ -586,7 +582,7 @@ const styles = StyleSheet.create({
   readerContent: { paddingBottom: 124 },
   articleHeading: { gap: 18 },
   eyebrow: { fontSize: 12, lineHeight: 18, letterSpacing: 1.8, fontWeight: '700' },
-  title: { fontFamily: 'serif', fontSize: 32, lineHeight: 40, fontWeight: '600' },
+  title: { fontFamily: fontFamilies.display, fontSize: 32, lineHeight: 40 },
   status: { fontSize: 11, lineHeight: 16, letterSpacing: 1.2, fontWeight: '700' },
   rule: { height: 1 },
   articleActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -657,13 +653,4 @@ const styles = StyleSheet.create({
   navTitle: { fontSize: 11, lineHeight: 15, fontWeight: '500' },
   sourceSection: { gap: 7, paddingTop: 6 },
   sourceDetails: { fontSize: 12, lineHeight: 18 },
-  actionButton: {
-    alignSelf: 'flex-start',
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    borderRadius: 14,
-    backgroundColor: Colors.dark.backgroundElement,
-  },
-  actionText: { color: Colors.dark.text, fontWeight: '700' },
 });
