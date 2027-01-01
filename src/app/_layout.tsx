@@ -20,12 +20,25 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Colors } from '@/constants/theme';
 import { ReaderPreferencesProvider } from '@/context/reader-preferences';
+import { AppearanceProvider } from '@/context/appearance';
+import { AppShellProvider, useAppShell } from '@/context/app-shell';
+import { HybridNavigation } from '@/components/hybrid-nav/hybrid-navigation';
+import { SecondaryMenu } from '@/components/hybrid-nav/secondary-menu';
+import { OpeningExperience } from '@/components/opening/opening-experience';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {
     // The splash screen may already be hidden during fast reloads.
   });
+}
+
+function RevealHome() {
+  const { revealHome } = useAppShell();
+  useEffect(() => {
+    revealHome();
+  }, [revealHome]);
+  return null;
 }
 
 export default function RootLayout() {
@@ -70,32 +83,40 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider>
-      <ReaderPreferencesProvider>
-        <ThemeProvider value={navigationTheme}>
-          <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              animation: 'slide_from_right',
-              contentStyle: {
-                backgroundColor: palette.background,
-              },
-            }}
-          >
-            <Stack.Screen name="index" />
-            <Stack.Screen name="search" />
-            <Stack.Screen name="parts/index" />
-            <Stack.Screen name="articles/index" />
-            <Stack.Screen name="schedules/index" />
-            <Stack.Screen name="schedules/[scheduleId]" />
-            <Stack.Screen name="amendments/index" />
-            <Stack.Screen name="amendments/[amendmentId]" />
-            <Stack.Screen name="parts/[partId]" />
-            <Stack.Screen name="article/[articleId]" />
-          </Stack>
-        </ThemeProvider>
-      </ReaderPreferencesProvider>
-    </SafeAreaProvider>
+    <AppearanceProvider>
+      <AppShellProvider>
+        <SafeAreaProvider>
+          <ReaderPreferencesProvider>
+            <ThemeProvider value={navigationTheme}>
+              <RevealHome />
+              <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  animation: 'slide_from_right',
+                  contentStyle: {
+                    backgroundColor: palette.background,
+                  },
+                }}
+              >
+                <Stack.Screen name="index" />
+                <Stack.Screen name="search" />
+                <Stack.Screen name="parts/index" />
+                <Stack.Screen name="articles/index" />
+                <Stack.Screen name="schedules/index" />
+                <Stack.Screen name="schedules/[scheduleId]" />
+                <Stack.Screen name="amendments/index" />
+                <Stack.Screen name="amendments/[amendmentId]" />
+                <Stack.Screen name="parts/[partId]" />
+                <Stack.Screen name="article/[articleId]" />
+              </Stack>
+              <HybridNavigation />
+              <SecondaryMenu />
+              <OpeningExperience />
+            </ThemeProvider>
+          </ReaderPreferencesProvider>
+        </SafeAreaProvider>
+      </AppShellProvider>
+    </AppearanceProvider>
   );
 }

@@ -29,7 +29,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F4F0E7"
+          "image": "./assets/images/splash-brand.png",
+          "imageWidth": 200,
+          "backgroundColor": "#F4F0E7",
+          "dark": {
+            "image": "./assets/images/splash-brand-dark.png",
+            "backgroundColor": "#10151D"
+          }
         }
       ],
       "expo-font",

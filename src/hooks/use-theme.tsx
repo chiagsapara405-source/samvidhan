@@ -1,7 +1,8 @@
 import { createContext, useContext, type PropsWithChildren } from 'react';
 
-import { darkTheme, lightTheme, type DesignTheme, type ThemeColors, type ThemeMode } from '@/theme';
+import { useResolvedAppearanceMode } from '@/context/appearance';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { darkTheme, lightTheme, type DesignTheme, type ThemeColors, type ThemeMode } from '@/theme';
 
 const ThemeOverrideContext = createContext<ThemeMode | undefined>(undefined);
 
@@ -15,8 +16,9 @@ export function ThemeOverrideProvider({
 /** Resolves the active appearance, including the reader theme override. */
 export function useThemeMode(): ThemeMode {
   const scheme = useColorScheme();
+  const appearanceMode = useResolvedAppearanceMode();
   const override = useContext(ThemeOverrideContext);
-  return override ?? (scheme === 'dark' ? 'dark' : 'light');
+  return override ?? appearanceMode ?? (scheme === 'dark' ? 'dark' : 'light');
 }
 
 /** Returns the full design theme: colours, typography, spacing, radii, motion and elevation. */
