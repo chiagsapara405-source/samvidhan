@@ -4,8 +4,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ScreenHeader } from '@/components/screen-header';
 import { ScreenShell } from '@/components/screen-shell';
 import { ThemedText } from '@/components/themed-text';
+import { PrimaryButton } from '@/components/ui/button';
 import { getAmendmentById, getAmendmentPosition } from '@/data/amendments';
 import { useTheme } from '@/hooks/use-theme';
+import { fontFamilies } from '@/theme';
 import type { AmendmentVerification, ConstitutionalAmendment } from '@/types/constitution';
 
 const monthNames = [
@@ -49,13 +51,7 @@ function AmendmentNotFound() {
       <ThemedText themeColor="textSecondary">
         The requested constitutional amendment could not be found.
       </ThemedText>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.replace('/amendments')}
-        style={styles.actionButton}
-      >
-        <ThemedText style={styles.actionText}>Back to Amendments</ThemedText>
-      </Pressable>
+      <PrimaryButton label="Back to Amendments" onPress={() => router.replace('/amendments')} />
     </ScreenShell>
   );
 }
@@ -85,14 +81,11 @@ function AmendmentDetail({ amendment }: { amendment: ConstitutionalAmendment }) 
         <ThemedText themeColor="textSecondary">
           Amendment {amendment.number} · {amendment.year}
         </ThemedText>
-        <View style={[styles.rule, { backgroundColor: theme.backgroundSelected }]} />
+        <View style={[styles.rule, { backgroundColor: theme.surfaceSelected }]} />
       </View>
 
       <View
-        style={[
-          styles.summaryCard,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-        ]}
+        style={[styles.summaryCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
         <ThemedText themeColor="textSecondary" style={styles.sectionTitle}>
           SUMMARY
@@ -113,7 +106,7 @@ function AmendmentDetail({ amendment }: { amendment: ConstitutionalAmendment }) 
         </ThemedText>
         {amendment.keyChanges.map((change, index) => (
           <View key={`${amendment.id}-change-${index}`} style={styles.bulletRow}>
-            <ThemedText style={[styles.bullet, { color: theme.accent }]}>•</ThemedText>
+            <ThemedText style={[styles.bullet, { color: theme.accentText }]}>•</ThemedText>
             <ThemedText style={styles.bulletText}>{change}</ThemedText>
           </View>
         ))}
@@ -128,7 +121,7 @@ function AmendmentDetail({ amendment }: { amendment: ConstitutionalAmendment }) 
             key={`${amendment.id}-provision-${index}`}
             style={[
               styles.provision,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+              { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
             <ThemedText style={styles.provisionText}>{provision}</ThemedText>
@@ -141,10 +134,7 @@ function AmendmentDetail({ amendment }: { amendment: ConstitutionalAmendment }) 
           DATES
         </ThemedText>
         <View
-          style={[
-            styles.datesCard,
-            { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-          ]}
+          style={[styles.datesCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
         >
           <View style={styles.dateRow}>
             <ThemedText themeColor="textSecondary" style={styles.dateLabel}>
@@ -226,10 +216,10 @@ function AmendmentDetail({ amendment }: { amendment: ConstitutionalAmendment }) 
         onPress={() => router.replace('/amendments')}
         style={({ pressed }) => [
           styles.backToDirectory,
-          { borderColor: theme.backgroundSelected, opacity: pressed ? 0.72 : 1 },
+          { borderColor: theme.border, opacity: pressed ? 0.72 : 1 },
         ]}
       >
-        <ThemedText style={{ color: theme.accent }}>← Back to all amendments</ThemedText>
+        <ThemedText style={{ color: theme.accentText }}>← Back to all amendments</ThemedText>
       </Pressable>
 
       <View style={styles.sourceSection}>
@@ -283,8 +273,8 @@ function AmendmentNavButton({
       style={({ pressed }) => [
         styles.navButton,
         {
-          borderColor: theme.backgroundSelected,
-          backgroundColor: theme.backgroundElement,
+          borderColor: theme.border,
+          backgroundColor: theme.surface,
           opacity: amendment && pressed ? 0.72 : 1,
         },
       ]}
@@ -305,7 +295,7 @@ const styles = StyleSheet.create({
   content: { gap: 18, paddingBottom: 60 },
   heading: { gap: 9, minWidth: 0 },
   eyebrow: { fontSize: 12, lineHeight: 18, letterSpacing: 1.8, fontWeight: '700' },
-  title: { fontFamily: 'serif', fontSize: 28, lineHeight: 36, fontWeight: '600' },
+  title: { fontFamily: fontFamilies.display, fontSize: 28, lineHeight: 36 },
   rule: { height: 1, marginTop: 4 },
   section: { gap: 10, minWidth: 0 },
   sectionTitle: { fontSize: 12, lineHeight: 18, letterSpacing: 1.4, fontWeight: '700' },
@@ -343,13 +333,4 @@ const styles = StyleSheet.create({
   },
   sourceSection: { gap: 7, paddingTop: 6 },
   sourceDetails: { fontSize: 12, lineHeight: 18 },
-  actionButton: {
-    alignSelf: 'flex-start',
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    borderRadius: 14,
-    backgroundColor: '#212225',
-  },
-  actionText: { color: '#F6F3ED', fontWeight: '700' },
 });

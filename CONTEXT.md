@@ -16,7 +16,18 @@ Home → Amendments → Amendment list (search by number, year or keyword) → A
 Home → Search → Part or Article result
 ```
 
-Current phase: **Phase 8**.
+Current phase: **Phase 8**, plus **Stage A: Brand and Design System** (visual foundation only; screens are not redesigned yet).
+
+Stage A summary:
+
+- Design tokens, typography, spacing, radii, borders, elevation, icons and motion live in `src/theme/` (`tokens.ts`, `motion.ts`, `brand.ts`, `index.ts`). `docs/design-system.md` is the usage guide.
+- Light theme: paper `#F4F0E7`, Midnight Navy `#172333`, Burnished Copper `#B66A45`, Soft Stone `#DCD3C3`, text `#252A30`. Dark theme is a separate deep navy/charcoal palette. `accent` is decorative copper; `accentText` is the accessible copper for text and icons.
+- Lora (headings) and Inter (body, buttons, navigation, metadata) are loaded in `src/app/_layout.tsx` through `expo-font` and the `@expo-google-fonts/lora` and `@expo-google-fonts/inter` packages. `app.json` uses automatic appearance.
+- Theme-aware primitives are in `src/components/ui/`: `Screen`, `EditorialHeading`, `SectionHeading`, `BodyText`, `MetadataLabel`, `Button`/`PrimaryButton`/`SecondaryButton`, `Surface`/`Card`, `Divider`, `Icon`.
+- `src/constants/theme.ts` is now a compatibility re-export of `src/theme`; `ScreenShell` and `ThemedText` remain as compatibility wrappers. `useTheme()` still returns the palette; `useDesignTheme()` returns the full theme.
+- Motion tokens and `useReducedMotion()` exist. The article reader transition and scroll-to-top reveal use the tokens and reduced-motion hook. No animation dependency was added.
+- The emblem, custom wordmark, app icons, splash art and web favicon are not created yet. Existing icon images are still template placeholders. Bottom navigation and the secondary menu are not implemented.
+- Do not start Stage B (home/screen redesign, branded startup screen, hybrid navigation) without user approval.
 
 - All Parts I–XXII are represented in the catalog, including inserted Parts IVA, IXA, IXB and XIVA and the historical/repealed Part VII (26 Parts in total).
 - Official constitutional text is bundled only for **Articles 1–35**. Articles 1–4 are stored in `src/data/constitution.ts`; Articles 5–35 (including 21A, 31A–31D and 32A) are in `src/data/official-article-text.ts`.
@@ -64,8 +75,11 @@ Preserve these records unless the user verifies a correction from the primary so
 - `src/components/amendment-card.tsx` — amendment card used by the directory.
 - `src/data/sources.ts` — the two source records described above.
 - `src/types/constitution.ts` — `Article`, `ArticleParagraph`, `ConstitutionPart` types.
-- `src/constants/theme.ts` — centralized light/dark colors, fonts, spacing and layout constants.
-- `src/hooks/use-theme.tsx` and color-scheme hooks — theme resolution and reader override.
+- `src/theme/` — design tokens (`tokens.ts`), motion (`motion.ts`), brand constants (`brand.ts`) and theme objects (`index.ts`).
+- `src/components/ui/` — design system primitives (`screen.tsx`, `typography.tsx`, `button.tsx`, `surface.tsx`, `divider.tsx`, `icon.tsx`, `index.ts`).
+- `docs/design-system.md` — design system usage rules, brand emblem/wordmark requirements, icon style, motion conventions and Stage A limitations.
+- `src/constants/theme.ts` — compatibility re-exports of `src/theme` for existing imports.
+- `src/hooks/use-theme.tsx`, `src/hooks/use-reduced-motion.ts` and color-scheme hooks — theme resolution, reader override and reduced-motion access.
 - `tests/part-number.test.mjs` — unit tests for Part number parsing (`npm run test:search`).
 - `tests/article-directory.test.mjs` — unit tests for Articles directory number and title filtering.
 - `tests/schedule-directory.test.mjs` — unit tests for Schedule number, ordinal, title and subject search.
@@ -74,7 +88,7 @@ Preserve these records unless the user verifies a correction from the primary so
 - `phase_1.md`, `phase_2.md`, `phase_2.5.md`, `phase_3.md` — earlier phase specifications (historical reference).
 - `phase1-preview.html` and `preview-server.cjs` — optional standalone browser mock of the Phase 1 screens.
 
-Stack versions in `package.json`: Expo `^58.0.20`, React Native `0.88.0`, React `19.3.0`, Expo Router `~58.0.27`, TypeScript `~6.0.3`. No clipboard package is present or wanted for now.
+Stack versions in `package.json`: Expo `^58.0.20`, React Native `0.88.0`, React `19.3.0`, Expo Router `~58.0.27`, TypeScript `~6.0.3`. Stage A added `@expo-google-fonts/lora` (`^0.4.2`) and `@expo-google-fonts/inter` (`^0.4.3`) for the brand fonts. No clipboard package is present or wanted for now.
 
 ## Reader features in code
 
@@ -114,4 +128,6 @@ Unknown Part or article IDs show fallback screens. `getArticleById` always resol
 
 ## Verification status at handoff
 
-Typecheck, lint, formatting check, unit tests and Expo web export passed during earlier phases. Phase 7 adds `npm run test:schedules`. Phase 8 adds the Amendments directory and `npm run test:amendments`. Interactive browser/device visual inspection has not been recorded since the latest UI changes.
+Typecheck, lint, formatting check, unit tests and Expo web export passed during earlier phases. Phase 7 adds `npm run test:schedules`. Phase 8 adds the Amendments directory and `npm run test:amendments`.
+
+Stage A verification: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:search` (4 tests), `npm run test:schedules` (14 tests), `npm run test:amendments` (13 tests) and `npx expo export -p web` all passed. The exported web build was opened in a browser: Home renders with Lora headings and Inter body in light (paper `#F4F0E7`) and dark (`#10151D` / `#181F2A`); Parts shows 26 Part cards; Articles, Schedules, Amendments (106 cards), amendment detail, article reader and Search all render; no console errors were recorded. The static preview server needs clean URLs for direct `/search` loads; in-app navigation to `/search` works. Native Android/iOS rendering was not inspected on a device or emulator.

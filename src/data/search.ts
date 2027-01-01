@@ -26,7 +26,6 @@ function parseArticleNumber(query: string) {
   return /^[0-9]+[a-z]?$/i.test(number) ? compact(number) : undefined;
 }
 
-
 function findExcerpt(article: Article, query: string) {
   const needle = normalize(query);
   if (!needle) return undefined;

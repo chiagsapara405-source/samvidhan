@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { filterAmendments } from '@/data/amendment-directory';
 import { amendmentCoverage, constitutionAmendments } from '@/data/amendments';
 import { useTheme } from '@/hooks/use-theme';
+import { fontFamilies } from '@/theme';
 
 export default function AmendmentsScreen() {
   const theme = useTheme();
@@ -28,10 +29,7 @@ export default function AmendmentsScreen() {
       </ThemedText>
 
       <View
-        style={[
-          styles.searchBox,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-        ]}
+        style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
         <ThemedText themeColor="textSecondary" style={styles.searchIcon}>
           {'\u2315'}
@@ -74,7 +72,7 @@ export default function AmendmentsScreen() {
             onPress={clearSearch}
             style={styles.clearSearch}
           >
-            <ThemedText style={{ color: theme.accent }}>Clear search</ThemedText>
+            <ThemedText style={{ color: theme.accentText }}>Clear search</ThemedText>
           </Pressable>
         ) : null}
       </View>
@@ -96,9 +94,9 @@ export default function AmendmentsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Clear amendment search"
             onPress={clearSearch}
-            style={[styles.emptyClear, { borderColor: theme.backgroundSelected }]}
+            style={[styles.emptyClear, { borderColor: theme.border }]}
           >
-            <ThemedText style={{ color: theme.accent }}>Clear search</ThemedText>
+            <ThemedText style={{ color: theme.accentText }}>Clear search</ThemedText>
           </Pressable>
         </View>
       )}
@@ -127,7 +125,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   searchIcon: { fontSize: 25, lineHeight: 30 },
-  input: { flex: 1, minWidth: 0, minHeight: 52, paddingVertical: 10, fontSize: 16 },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 52,
+    paddingVertical: 10,
+    fontSize: 16,
+    fontFamily: fontFamilies.body,
+  },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   clearText: { fontSize: 28, lineHeight: 32 },
   clearSearch: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },

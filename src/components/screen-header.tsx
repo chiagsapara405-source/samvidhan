@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
+import { Icon } from '@/components/ui/icon';
+import { EditorialHeading } from '@/components/ui/typography';
+import { useDesignTheme } from '@/hooks/use-theme';
+import { borderWidths, layout, radii, spacing } from '@/theme';
 
 export function ScreenHeader({ title, back = false }: { title: string; back?: boolean }) {
-  const theme = useTheme();
+  const { colors, motion } = useDesignTheme();
 
   return (
     <View style={styles.header}>
@@ -16,27 +18,37 @@ export function ScreenHeader({ title, back = false }: { title: string; back?: bo
           onPress={() => router.back()}
           style={({ pressed }) => [
             styles.backButton,
-            { borderColor: theme.backgroundElement, opacity: pressed ? 0.65 : 1 },
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              opacity: pressed ? motion.opacity.pressed : 1,
+            },
           ]}
         >
-          <ThemedText style={styles.backText}>‹</ThemedText>
+          <Icon name="back" size="lg" color="text" />
         </Pressable>
       ) : null}
-      <ThemedText style={styles.title}>{title}</ThemedText>
+      <EditorialHeading level="h3" numberOfLines={2} style={styles.title}>
+        {title}
+      </EditorialHeading>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  header: {
+    minHeight: layout.controlHeight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
   backButton: {
-    minWidth: 44,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 14,
+    minWidth: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget,
+    borderWidth: borderWidths.thin,
+    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backText: { fontSize: 30, lineHeight: 34, marginTop: -4 },
-  title: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  title: { flex: 1, minWidth: 0 },
 });

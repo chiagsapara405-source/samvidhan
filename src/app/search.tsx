@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { constitutionParts } from '@/data/constitution';
 import { searchConstitution, type SearchResult, type SearchStatus } from '@/data/search';
 import { useTheme } from '@/hooks/use-theme';
+import { fontFamilies } from '@/theme';
 
 const statusOptions: { value: SearchStatus; label: string }[] = [
   { value: 'all', label: 'All statuses' },
@@ -47,10 +48,7 @@ export default function SearchScreen() {
       </ThemedText>
 
       <View
-        style={[
-          styles.searchBox,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-        ]}
+        style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
         <ThemedText themeColor="textSecondary" style={styles.searchIcon}>
           {'\u2315'}
@@ -94,8 +92,8 @@ export default function SearchScreen() {
           style={({ pressed }) => [
             styles.partFilter,
             {
-              backgroundColor: theme.backgroundElement,
-              borderColor: theme.backgroundSelected,
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
               opacity: pressed ? 0.75 : 1,
             },
           ]}
@@ -129,8 +127,8 @@ export default function SearchScreen() {
                 style={({ pressed }) => [
                   styles.statusChip,
                   {
-                    backgroundColor: selected ? theme.backgroundSelected : theme.background,
-                    borderColor: theme.backgroundSelected,
+                    backgroundColor: selected ? theme.surfaceSelected : theme.background,
+                    borderColor: theme.border,
                     opacity: pressed ? 0.72 : 1,
                   },
                 ]}
@@ -171,9 +169,9 @@ export default function SearchScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Clear search query"
                 onPress={() => setQuery('')}
-                style={[styles.emptyClear, { borderColor: theme.backgroundSelected }]}
+                style={[styles.emptyClear, { borderColor: theme.border }]}
               >
-                <ThemedText style={{ color: theme.accent }}>Clear search</ThemedText>
+                <ThemedText style={{ color: theme.accentText }}>Clear search</ThemedText>
               </Pressable>
             </View>
           )}
@@ -193,11 +191,17 @@ export default function SearchScreen() {
         transparent
         visible={partPickerOpen}
       >
-        <Pressable style={styles.modalScrim} onPress={() => setPartPickerOpen(false)}>
+        <Pressable
+          style={[styles.modalScrim, { backgroundColor: theme.scrim }]}
+          onPress={() => setPartPickerOpen(false)}
+        >
           <Pressable
             accessibilityViewIsModal
             onPress={(event) => event.stopPropagation()}
-            style={[styles.modalPanel, { backgroundColor: theme.backgroundElement }]}
+            style={[
+              styles.modalPanel,
+              { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 },
+            ]}
           >
             <ThemedText style={styles.modalTitle}>Choose a Part</ThemedText>
             <PartOption
@@ -241,10 +245,10 @@ function PartOption({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.partOption, { borderColor: theme.backgroundSelected }]}
+      style={[styles.partOption, { borderColor: theme.border }]}
     >
-      <ThemedText style={{ color: selected ? theme.accent : theme.text }}>{label}</ThemedText>
-      {selected ? <ThemedText style={{ color: theme.accent }}>{'\u2713'}</ThemedText> : null}
+      <ThemedText style={{ color: selected ? theme.accentText : theme.text }}>{label}</ThemedText>
+      {selected ? <ThemedText style={{ color: theme.accentText }}>{'\u2713'}</ThemedText> : null}
     </Pressable>
   );
 }
@@ -266,15 +270,15 @@ function SearchResultCard({ result, onPress }: { result: SearchResult; onPress: 
       style={({ pressed }) => [
         styles.resultCard,
         {
-          backgroundColor: theme.backgroundElement,
-          borderColor: theme.backgroundSelected,
+          backgroundColor: theme.surface,
+          borderColor: theme.border,
           opacity: pressed ? 0.75 : 1,
         },
       ]}
     >
       {isPart ? (
         <>
-          <ThemedText style={[styles.resultEyebrow, { color: theme.accent }]}>
+          <ThemedText style={[styles.resultEyebrow, { color: theme.accentText }]}>
             {result.part.number.toUpperCase()}
           </ThemedText>
           <ThemedText style={styles.resultTitle}>{result.part.title}</ThemedText>
@@ -284,7 +288,7 @@ function SearchResultCard({ result, onPress }: { result: SearchResult; onPress: 
         </>
       ) : (
         <>
-          <ThemedText style={[styles.resultEyebrow, { color: theme.accent }]}>
+          <ThemedText style={[styles.resultEyebrow, { color: theme.accentText }]}>
             ARTICLE {result.article.number}
           </ThemedText>
           <ThemedText style={styles.resultTitle}>{result.article.title}</ThemedText>
@@ -317,7 +321,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   searchIcon: { fontSize: 25, lineHeight: 30 },
-  input: { flex: 1, minWidth: 0, minHeight: 52, paddingVertical: 10, fontSize: 16 },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 52,
+    paddingVertical: 10,
+    fontSize: 16,
+    fontFamily: fontFamilies.body,
+  },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   clearText: { fontSize: 28, lineHeight: 32 },
   filterSection: { gap: 8 },
@@ -351,7 +362,7 @@ const styles = StyleSheet.create({
   resultMeta: { fontSize: 12, lineHeight: 18 },
   excerpt: { fontSize: 13, lineHeight: 20, paddingTop: 4 },
   introduction: { gap: 6, paddingTop: 8 },
-  introTitle: { fontFamily: 'serif', fontSize: 24, lineHeight: 31, fontWeight: '600' },
+  introTitle: { fontFamily: fontFamilies.display, fontSize: 24, lineHeight: 31 },
   emptyState: { alignItems: 'flex-start', gap: 8, paddingTop: 8 },
   emptyTitle: { fontSize: 19, lineHeight: 27, fontWeight: '700' },
   emptyClear: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, marginTop: 2 },
@@ -359,7 +370,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 24,
     justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.56)',
   },
   modalPanel: {
     width: '100%',
@@ -370,10 +380,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   modalTitle: {
-    fontFamily: 'serif',
+    fontFamily: fontFamilies.display,
     fontSize: 22,
     lineHeight: 29,
-    fontWeight: '600',
     paddingBottom: 4,
   },
   partOption: {

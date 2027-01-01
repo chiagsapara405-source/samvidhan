@@ -3,10 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Article } from '@/types/constitution';
 import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
+import { useDesignTheme } from '@/hooks/use-theme';
+import { borderWidths, radii, spacing } from '@/theme';
 
 export function ArticleCard({ article, partLabel }: { article: Article; partLabel?: string }) {
-  const theme = useTheme();
+  const { colors, motion } = useDesignTheme();
 
   return (
     <Pressable
@@ -16,14 +17,16 @@ export function ArticleCard({ article, partLabel }: { article: Article; partLabe
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: theme.backgroundElement,
-          borderColor: theme.backgroundSelected,
-          opacity: pressed ? 0.72 : 1,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          opacity: pressed ? motion.opacity.pressed : 1,
         },
       ]}
     >
       <View style={styles.topLine}>
-        <ThemedText style={styles.number}>ARTICLE {article.number}</ThemedText>
+        <ThemedText style={[styles.number, { color: colors.accentText }]}>
+          ARTICLE {article.number}
+        </ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.arrow}>
           {'\u2192'}
         </ThemedText>
@@ -47,9 +50,15 @@ export function ArticleCard({ article, partLabel }: { article: Article; partLabe
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 16, padding: 18, gap: 10, minWidth: 0 },
+  card: {
+    borderWidth: borderWidths.thin,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    minWidth: 0,
+  },
   topLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  number: { color: '#C67A43', fontSize: 12, lineHeight: 18, letterSpacing: 1.4, fontWeight: '700' },
+  number: { fontSize: 12, lineHeight: 18, letterSpacing: 1.4, fontWeight: '700' },
   arrow: { fontSize: 18 },
   titleRow: { gap: 8 },
   title: { fontSize: 17, lineHeight: 25, fontWeight: '600' },

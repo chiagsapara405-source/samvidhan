@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ScreenHeader } from '@/components/screen-header';
 import { ScreenShell } from '@/components/screen-shell';
 import { ThemedText } from '@/components/themed-text';
+import { PrimaryButton } from '@/components/ui/button';
 import { Colors } from '@/constants/theme';
 import { useReaderPreferences, type ReadingSize } from '@/context/reader-preferences';
 import { scheduleContent } from '@/data/schedule-content';
@@ -12,6 +13,7 @@ import { getScheduleById, getSchedulePosition } from '@/data/schedules';
 import { constitutionSource } from '@/data/sources';
 import type { ConstitutionSchedule, ScheduleBlock } from '@/types/constitution';
 import { ThemeOverrideProvider, useTheme } from '@/hooks/use-theme';
+import { fontFamilies } from '@/theme';
 
 function ScheduleNotFound() {
   return (
@@ -20,13 +22,7 @@ function ScheduleNotFound() {
       <ThemedText themeColor="textSecondary">
         The requested constitutional Schedule could not be found.
       </ThemedText>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.replace('/schedules')}
-        style={styles.actionButton}
-      >
-        <ThemedText style={styles.actionText}>Back to Schedules</ThemedText>
-      </Pressable>
+      <PrimaryButton label="Back to Schedules" onPress={() => router.replace('/schedules')} />
     </ScreenShell>
   );
 }
@@ -103,14 +99,11 @@ function ScheduleReader({
         </ThemedText>
         <ThemedText style={styles.title}>{schedule.title}</ThemedText>
         <ThemedText themeColor="textSecondary">{schedule.articleReference}</ThemedText>
-        <View style={[styles.rule, { backgroundColor: theme.backgroundSelected }]} />
+        <View style={[styles.rule, { backgroundColor: theme.surfaceSelected }]} />
       </View>
 
       <View
-        style={[
-          styles.controlPanel,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-        ]}
+        style={[styles.controlPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
         <View style={styles.controlGroup}>
           <ThemedText themeColor="textSecondary" style={styles.controlLabel}>
@@ -162,7 +155,7 @@ function ScheduleReader({
         <View
           style={[
             styles.textCard,
-            { backgroundColor: theme.backgroundReading, borderColor: theme.backgroundSelected },
+            { backgroundColor: theme.surfaceReading, borderColor: theme.border },
           ]}
         >
           {blocks.length ? (
@@ -185,7 +178,7 @@ function ScheduleReader({
           <View
             style={[
               styles.notesCard,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+              { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
             <ThemedText themeColor="textSecondary" style={styles.notesTitle}>
@@ -223,10 +216,10 @@ function ScheduleReader({
         onPress={() => router.replace('/schedules')}
         style={({ pressed }) => [
           styles.backToDirectory,
-          { borderColor: theme.backgroundSelected, opacity: pressed ? 0.72 : 1 },
+          { borderColor: theme.border, opacity: pressed ? 0.72 : 1 },
         ]}
       >
-        <ThemedText style={{ color: theme.accent }}>← Back to all Schedules</ThemedText>
+        <ThemedText style={{ color: theme.accentText }}>← Back to all Schedules</ThemedText>
       </Pressable>
 
       <View style={styles.sourceSection}>
@@ -275,7 +268,7 @@ function ScheduleBlockView({
 
   if (block.kind === 'quote') {
     return (
-      <View style={[styles.quote, { borderLeftColor: theme.accent }]}>
+      <View style={[styles.quote, { borderLeftColor: theme.accentText }]}>
         <ThemedText style={textStyle}>{block.text}</ThemedText>
       </View>
     );
@@ -320,8 +313,8 @@ function ControlButton({
       style={[
         styles.controlButton,
         {
-          backgroundColor: selected ? theme.backgroundSelected : theme.background,
-          borderColor: theme.backgroundSelected,
+          backgroundColor: selected ? theme.surfaceSelected : theme.background,
+          borderColor: theme.border,
           opacity: disabled ? 0.9 : 1,
         },
       ]}
@@ -362,8 +355,8 @@ function ScheduleNavButton({
       style={({ pressed }) => [
         styles.navButton,
         {
-          borderColor: theme.backgroundSelected,
-          backgroundColor: theme.backgroundElement,
+          borderColor: theme.border,
+          backgroundColor: theme.surface,
           opacity: schedule && pressed ? 0.72 : 1,
         },
       ]}
@@ -384,7 +377,7 @@ const styles = StyleSheet.create({
   readerContent: { gap: 18, paddingBottom: 60 },
   scheduleHeading: { gap: 10, minWidth: 0 },
   eyebrow: { fontSize: 12, lineHeight: 18, letterSpacing: 1.8, fontWeight: '700' },
-  title: { fontFamily: 'serif', fontSize: 30, lineHeight: 38, fontWeight: '600' },
+  title: { fontFamily: fontFamilies.display, fontSize: 30, lineHeight: 38 },
   rule: { height: 1, marginTop: 4 },
   controlPanel: { gap: 16, padding: 16, borderWidth: 1, borderRadius: 16 },
   controlGroup: { gap: 8 },
@@ -404,10 +397,9 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 12, lineHeight: 18, letterSpacing: 1.4, fontWeight: '700' },
   textCard: { borderWidth: 1, padding: 18, borderRadius: 16, gap: 12, minWidth: 0 },
   blockHeading: {
-    fontFamily: 'serif',
+    fontFamily: fontFamilies.display,
     fontSize: 20,
     lineHeight: 27,
-    fontWeight: '600',
     marginTop: 12,
   },
   entry: { paddingLeft: 2 },
@@ -440,13 +432,4 @@ const styles = StyleSheet.create({
   },
   sourceSection: { gap: 7, paddingTop: 6 },
   sourceDetails: { fontSize: 12, lineHeight: 18 },
-  actionButton: {
-    alignSelf: 'flex-start',
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    borderRadius: 14,
-    backgroundColor: Colors.dark.backgroundElement,
-  },
-  actionText: { color: Colors.dark.text, fontWeight: '700' },
 });

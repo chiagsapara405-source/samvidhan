@@ -3,10 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ConstitutionSchedule } from '@/types/constitution';
 import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
+import { useDesignTheme } from '@/hooks/use-theme';
+import { borderWidths, radii, spacing } from '@/theme';
 
 export function ScheduleCard({ schedule }: { schedule: ConstitutionSchedule }) {
-  const theme = useTheme();
+  const { colors, motion } = useDesignTheme();
 
   return (
     <Pressable
@@ -16,13 +17,15 @@ export function ScheduleCard({ schedule }: { schedule: ConstitutionSchedule }) {
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: theme.backgroundElement,
-          borderColor: theme.backgroundSelected,
-          opacity: pressed ? 0.72 : 1,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          opacity: pressed ? motion.opacity.pressed : 1,
         },
       ]}
     >
-      <ThemedText style={styles.eyebrow}>{schedule.name.toUpperCase()}</ThemedText>
+      <ThemedText style={[styles.eyebrow, { color: colors.accentText }]}>
+        {schedule.name.toUpperCase()}
+      </ThemedText>
       <View style={styles.row}>
         <View style={styles.copy}>
           <ThemedText style={styles.title}>{schedule.title}</ThemedText>
@@ -42,9 +45,14 @@ export function ScheduleCard({ schedule }: { schedule: ConstitutionSchedule }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 18, padding: 20, gap: 12, minWidth: 0 },
+  card: {
+    borderWidth: borderWidths.thin,
+    borderRadius: radii.lg,
+    padding: spacing.xl,
+    gap: spacing.md,
+    minWidth: 0,
+  },
   eyebrow: {
-    color: '#A05A27',
     fontSize: 12,
     lineHeight: 18,
     letterSpacing: 1.4,

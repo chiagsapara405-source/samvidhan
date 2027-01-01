@@ -3,10 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ConstitutionPart } from '@/types/constitution';
 import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
+import { useDesignTheme } from '@/hooks/use-theme';
+import { borderWidths, radii, spacing } from '@/theme';
 
 export function PartCard({ part }: { part: ConstitutionPart }) {
-  const theme = useTheme();
+  const { colors, motion } = useDesignTheme();
 
   return (
     <Pressable
@@ -16,13 +17,15 @@ export function PartCard({ part }: { part: ConstitutionPart }) {
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: theme.backgroundElement,
-          borderColor: theme.backgroundSelected,
-          opacity: pressed ? 0.72 : 1,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          opacity: pressed ? motion.opacity.pressed : 1,
         },
       ]}
     >
-      <ThemedText style={styles.eyebrow}>{part.number.toUpperCase()}</ThemedText>
+      <ThemedText style={[styles.eyebrow, { color: colors.accentText }]}>
+        {part.number.toUpperCase()}
+      </ThemedText>
       <View style={styles.row}>
         <View style={styles.copy}>
           <ThemedText style={styles.title}>{part.title}</ThemedText>
@@ -45,9 +48,14 @@ export function PartCard({ part }: { part: ConstitutionPart }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 18, padding: 20, gap: 14, minHeight: 130 },
+  card: {
+    borderWidth: borderWidths.thin,
+    borderRadius: radii.lg,
+    padding: spacing.xl,
+    gap: spacing.md,
+    minHeight: 130,
+  },
   eyebrow: {
-    color: '#A05A27',
     fontSize: 12,
     lineHeight: 18,
     letterSpacing: 1.4,

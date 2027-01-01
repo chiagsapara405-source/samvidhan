@@ -20,6 +20,12 @@ You can also use `npm run android`, `npm run ios`, or `npm run web`. In the Expo
 
 If npm dependencies are unavailable, `phase1-preview.html` provides a clickable browser mock of the Phase 1 screens. Run `node preview-server.cjs` and open `http://127.0.0.1:4173`. This preview is separate from the Expo app.
 
+## Design system (Stage A)
+
+The brand and design system are documented in [docs/design-system.md](docs/design-system.md). Stage A adds a central token and theme system in `src/theme/` (colours, typography, spacing, radii, borders, elevation, icons and motion), theme-aware UI primitives in `src/components/ui/`, Lora and Inter font loading, and automatic light/dark appearance. It does not redesign the screens or add the branded startup screen.
+
+Use the tokens and primitives from `@/theme` and `@/components/ui` for new screens. Do not add raw colours or font family names to a screen.
+
 ## Current phase: Phase 8
 
 The app represents Parts I–XXII, including inserted Parts IVA, IXA, IXB and XIVA and the historical/repealed Part VII. Article metadata is bundled offline and sourced from the Government of India Legislative Department's sixth pocket-size English-Hindi diglot edition, as on 1 May 2026. Source metadata is stored in `src/data/sources.ts`; structured article paragraphs and clauses are in `src/data/constitution.ts`.
@@ -57,10 +63,13 @@ npm run test:amendments
 src/
   app/                 Expo Router screens
   components/          Shared UI components
-  constants/           Theme values
+  components/ui/       Theme-aware design system primitives
+  constants/           Compatibility re-exports of theme values
   data/                Offline Constitution data and source metadata
-  hooks/               Theme and color-scheme hooks
+  hooks/               Theme, color-scheme and reduced-motion hooks
+  theme/               Design tokens, motion, brand constants and theme objects
   types/               Constitution data types
+docs/                  Design system documentation
 assets/                App icons and images
 ```
 

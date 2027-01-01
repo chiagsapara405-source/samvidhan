@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { filterArticles } from '@/data/article-directory';
 import { constitutionParts, getPartById } from '@/data/constitution';
 import { useTheme } from '@/hooks/use-theme';
+import { fontFamilies, layout } from '@/theme';
 
 export default function ArticlesScreen() {
   const theme = useTheme();
@@ -35,10 +36,7 @@ export default function ArticlesScreen() {
       </ThemedText>
 
       <View
-        style={[
-          styles.searchBox,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-        ]}
+        style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
         <ThemedText themeColor="textSecondary" style={styles.searchIcon}>
           {'\u2315'}
@@ -82,8 +80,8 @@ export default function ArticlesScreen() {
           style={({ pressed }) => [
             styles.partFilter,
             {
-              backgroundColor: theme.backgroundElement,
-              borderColor: theme.backgroundSelected,
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
               opacity: pressed ? 0.75 : 1,
             },
           ]}
@@ -108,7 +106,7 @@ export default function ArticlesScreen() {
             onPress={clearFilters}
             style={styles.clearFilters}
           >
-            <ThemedText style={{ color: theme.accent }}>Clear filters</ThemedText>
+            <ThemedText style={{ color: theme.accentText }}>Clear filters</ThemedText>
           </Pressable>
         ) : null}
       </View>
@@ -130,9 +128,9 @@ export default function ArticlesScreen() {
             accessibilityRole="button"
             accessibilityLabel="Clear all filters"
             onPress={clearFilters}
-            style={[styles.emptyClear, { borderColor: theme.backgroundSelected }]}
+            style={[styles.emptyClear, { borderColor: theme.border }]}
           >
-            <ThemedText style={{ color: theme.accent }}>Clear filters</ThemedText>
+            <ThemedText style={{ color: theme.accentText }}>Clear filters</ThemedText>
           </Pressable>
         </View>
       )}
@@ -143,11 +141,17 @@ export default function ArticlesScreen() {
         transparent
         visible={partPickerOpen}
       >
-        <Pressable style={styles.modalScrim} onPress={() => setPartPickerOpen(false)}>
+        <Pressable
+          style={[styles.modalScrim, { backgroundColor: theme.scrim }]}
+          onPress={() => setPartPickerOpen(false)}
+        >
           <Pressable
             accessibilityViewIsModal
             onPress={(event) => event.stopPropagation()}
-            style={[styles.modalPanel, { backgroundColor: theme.backgroundElement }]}
+            style={[
+              styles.modalPanel,
+              { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 },
+            ]}
           >
             <ThemedText style={styles.modalTitle}>Choose a Part</ThemedText>
             <ScrollView style={styles.modalList} showsVerticalScrollIndicator={false}>
@@ -193,10 +197,10 @@ function PartOption({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.partOption, { borderColor: theme.backgroundSelected }]}
+      style={[styles.partOption, { borderColor: theme.border }]}
     >
-      <ThemedText style={{ color: selected ? theme.accent : theme.text }}>{label}</ThemedText>
-      {selected ? <ThemedText style={{ color: theme.accent }}>{'\u2713'}</ThemedText> : null}
+      <ThemedText style={{ color: selected ? theme.accentText : theme.text }}>{label}</ThemedText>
+      {selected ? <ThemedText style={{ color: theme.accentText }}>{'\u2713'}</ThemedText> : null}
     </Pressable>
   );
 }
@@ -215,7 +219,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   searchIcon: { fontSize: 25, lineHeight: 30 },
-  input: { flex: 1, minWidth: 0, minHeight: 52, paddingVertical: 10, fontSize: 16 },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 52,
+    paddingVertical: 10,
+    fontSize: 16,
+    fontFamily: fontFamilies.body,
+  },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   clearText: { fontSize: 28, lineHeight: 32 },
   filterSection: { gap: 8 },
@@ -241,7 +252,7 @@ const styles = StyleSheet.create({
   },
   resultCount: { fontSize: 13, lineHeight: 19 },
   clearFilters: {
-    minHeight: 40,
+    minHeight: layout.minTouchTarget,
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
@@ -253,7 +264,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 24,
     justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.56)',
   },
   modalPanel: {
     width: '100%',
@@ -265,10 +275,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   modalTitle: {
-    fontFamily: 'serif',
+    fontFamily: fontFamilies.display,
     fontSize: 22,
     lineHeight: 29,
-    fontWeight: '600',
     paddingBottom: 4,
   },
   modalList: { flexGrow: 0 },

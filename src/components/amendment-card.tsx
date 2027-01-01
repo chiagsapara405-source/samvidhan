@@ -3,10 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ConstitutionalAmendment } from '@/types/constitution';
 import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
+import { useDesignTheme } from '@/hooks/use-theme';
+import { borderWidths, radii, spacing } from '@/theme';
 
 export function AmendmentCard({ amendment }: { amendment: ConstitutionalAmendment }) {
-  const theme = useTheme();
+  const { colors, motion } = useDesignTheme();
 
   return (
     <Pressable
@@ -16,14 +17,14 @@ export function AmendmentCard({ amendment }: { amendment: ConstitutionalAmendmen
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: theme.backgroundElement,
-          borderColor: theme.backgroundSelected,
-          opacity: pressed ? 0.72 : 1,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          opacity: pressed ? motion.opacity.pressed : 1,
         },
       ]}
     >
       <View style={styles.topLine}>
-        <ThemedText style={[styles.eyebrow, { color: theme.accent }]}>
+        <ThemedText style={[styles.eyebrow, { color: colors.accentText }]}>
           AMENDMENT {amendment.number} · {amendment.year}
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.arrow}>
@@ -42,7 +43,13 @@ export function AmendmentCard({ amendment }: { amendment: ConstitutionalAmendmen
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 16, padding: 17, gap: 7, minWidth: 0 },
+  card: {
+    borderWidth: borderWidths.thin,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    minWidth: 0,
+  },
   topLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   eyebrow: { fontSize: 11, lineHeight: 16, letterSpacing: 1.2, fontWeight: '700' },
   arrow: { fontSize: 24, lineHeight: 26 },
