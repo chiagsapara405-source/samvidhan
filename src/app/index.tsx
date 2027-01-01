@@ -94,9 +94,9 @@ export default function HomeScreen() {
       title: 'Equality before law',
     },
     {
-      partId: 'part-4',
-      articleNumber: '39',
-      title: 'Certain principles of policy to be followed by the State',
+      partId: 'part-3',
+      articleNumber: '19',
+      title: 'Protection of certain rights regarding freedom of speech, etc.',
     },
   ];
 
