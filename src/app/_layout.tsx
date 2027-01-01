@@ -29,6 +29,8 @@ export default function RootLayout() {
             <Stack.Screen name="articles/index" />
             <Stack.Screen name="schedules/index" />
             <Stack.Screen name="schedules/[scheduleId]" />
+            <Stack.Screen name="amendments/index" />
+            <Stack.Screen name="amendments/[amendmentId]" />
             <Stack.Screen name="parts/[partId]" />
             <Stack.Screen name="article/[articleId]" />
           </Stack>

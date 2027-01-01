@@ -10,7 +10,7 @@ const sections: { title: string; available: boolean; href?: Href }[] = [
   { title: 'Search', available: true, href: '/search' },
   { title: 'Articles', available: true, href: '/articles' },
   { title: 'Schedules', available: true, href: '/schedules' },
-  { title: 'Amendments', available: false },
+  { title: 'Amendments', available: true, href: '/amendments' },
 ];
 
 export default function HomeScreen() {
@@ -73,7 +73,9 @@ export default function HomeScreen() {
                     ? 'Browse all Articles'
                     : section.title === 'Schedules'
                       ? 'Browse all Schedules'
-                      : 'Explore Parts'
+                      : section.title === 'Amendments'
+                        ? 'Browse all Amendments'
+                        : 'Explore Parts'
                 : `${section.title}, coming soon`
             }
             accessibilityState={section.available ? undefined : { disabled: true }}
